@@ -8,14 +8,20 @@ What you need to do is preparing:
 Let's set up everything like this.
 ![prepare webtest](http://i.imgur.com/ji40230.png)
 
-Block 1: your tenant id or tenant uri
-Block 2: **important** it can be either your client ID or APP ID URI (they are all in Azure AD configure page). **I will talk about it later**.
-Block 3: client id
-Block 4: client secret
-Block 5: your secured api to be tested.
+**Block 1**: your tenant id or tenant uri
+
+**Block 2**: **important** it can be either your client ID or APP ID URI (they are all in Azure AD configure page). **I will talk about it later**.
+
+**Block 3**: client id
+
+**Block 4**: client secret
+
+**Block 5**: your secured api to be tested.
 
 Ok, so let's talk about block 2. This value really depends on how your server sets up. Here, I will use .net core as an example. Here is how I set up my app.
+
 ![server set up](http://i.imgur.com/Oqc4bp5.png)
+
 My server expects client to send bearer token if user is authenticated. 
 Configuration["AzureAd:Audience"] is my **client Id**. Here is the tricky part:
 **The value of Block 2 needs to be matched with Audience value inside UseJwtBearerAuthentication **. It means if I am using client Id here then my block 2 value should be client Id as well.
@@ -24,7 +30,9 @@ Let's generate code from our Webtest.
 this.Context["AuthorizationHeader"] is a JSON object. This code will extract access token.
 
 `JToken token = JObject.Parse(this.Context["AuthorizationHeader"].ToString());`
+
 `WebTestRequest request2 = new WebTestRequest("your_api_url");`
+
 `request2.Headers.Add(new WebTestRequestHeader("Authorization", ("Bearer " + token.SelectToken("access_token").ToString())));`
 
 Well, that's it. Hopefully it might help one of you guys. Cause I couldn't find any resource while looking into it.
